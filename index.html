@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seed the Temple</title>
+<meta name="claude:search" content="A full-screen kiosk page for an open house. Photos of a home fade between how it looks today and what it could become, with quotes in between. Large buttons stay on screen to give to the Seed the Temple campaign, see upcoming gatherings and join the mailing list, each showing a code to scan with a phone.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d1233">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="Seed the Temple">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="description" content="Help this home become our Temple.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Seed the Temple">
+<meta property="og:description" content="Help this home become our Temple.">
+<meta property="og:image" content="https://tole-admin.github.io/seed-kiosk/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://tole-admin.github.io/seed-kiosk/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:wght@400;500;600&display=swap">
+<style>
+/* Seed the Temple kiosk (Dec 19, 2026). Night palette of the TOLE storybooks: night blue, gold, ivory; Cormorant + EB Garamond.
+   Photos fade between "Today" and "What it can become"; four buttons always on screen open a scan-with-your-phone card. */
+:root{--night:#0d1233;--panel:#141838;--gold:#e0954e;--hi:#f6c27a;--ivory:#f8eedf;--mist:#c0bbd6;--line:rgba(248,238,223,.22);
+  --disp:"Cormorant Garamond","EB Garamond",Georgia,serif;--body:"EB Garamond",Georgia,"Times New Roman",serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--night);color:var(--ivory);font:18px/1.45 var(--body);overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{position:fixed;top:0;left:0;right:0;bottom:0;display:flex}
+#stage{position:relative;flex:1 1 auto;overflow:hidden;background:var(--night)}
+.slide{position:absolute;top:0;left:0;right:0;bottom:0;opacity:0;transition:opacity 1.8s ease}
+.slide.on{opacity:1}
+.slide img{position:absolute;top:0;left:0;width:100%;height:100%}
+.slide .bg{object-fit:cover;filter:blur(28px) brightness(.55) saturate(1.2);transform:scale(1.15)}
+.slide .fg{object-fit:contain;transform:scale(1);transition:transform 9s linear}
+.slide.on .fg{transform:scale(1.04)}
+.slide::after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(8,10,30,.62) 0%,rgba(8,10,30,0) 26%,rgba(8,10,30,0) 64%,rgba(8,10,30,.72) 100%)}
+.cap{position:absolute;left:clamp(16px,3vw,40px);bottom:clamp(16px,3vw,36px);z-index:2;max-width:80%}
+.chip{display:inline-block;padding:6px 16px;border-radius:20px;font:600 clamp(17px,1.8vw,22px)/1.2 var(--body);letter-spacing:.02em}
+.chip.today{background:rgba(248,238,223,.92);color:#1a1f55}
+.chip.can{background:linear-gradient(180deg,var(--hi),var(--gold));color:#1d1206}
+.cap p{margin:8px 0 0;font-size:clamp(16px,1.6vw,20px);color:var(--ivory);text-shadow:0 1px 10px rgba(0,0,0,.8)}
+.quote{background:radial-gradient(ellipse at 50% 42%,#2a2650 0%,#141838 55%,#0b0e2a 100%);display:flex;align-items:center;justify-content:center;padding:8vh 7vw}
+.quote::after{display:none}
+.quote figure{margin:0;text-align:center;max-width:30ch}
+.quote blockquote{margin:0;font:italic 500 clamp(34px,5.2vw,72px)/1.12 var(--disp);color:var(--hi);text-shadow:0 0 40px rgba(224,149,78,.3)}
+.quote figcaption{margin-top:.9em;color:var(--mist);font-size:clamp(16px,1.6vw,21px)}
+#brand{position:absolute;top:clamp(14px,2.6vw,32px);left:clamp(16px,3vw,40px);z-index:3;display:flex;align-items:center;gap:14px;pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+#brand img{width:clamp(52px,5.5vw,76px);height:auto}
+#brand h1{margin:0;font:500 clamp(36px,4.8vw,64px)/1 var(--disp);color:var(--ivory)}
+#brand p{margin:4px 0 0;font-size:clamp(16px,1.6vw,21px);color:var(--hi)}
+</style>
+<div id="app">
+  <main id="stage" aria-label="Photos of the Temple home">
+    <div id="brand"><img src="fountain.png" alt=""><div><h1>Seed the Temple</h1><p>Help this home become our Temple.</p></div></div>
+    <div id="slides"></div>
+  </main>
+
+<style>
+#rail{flex:0 0 clamp(250px,27vw,340px);background:linear-gradient(180deg,#141838,#0b0e2a);border-left:1px solid var(--line);
+  display:flex;flex-direction:column;justify-content:center;gap:14px;padding:22px 18px}
+.btn{display:flex;flex-direction:column;justify-content:center;gap:3px;width:100%;min-height:86px;padding:14px 18px;border-radius:18px;border:1px solid rgba(224,149,78,.6);
+  background:rgba(36,34,82,.75);color:var(--ivory);text-align:left;font:inherit;cursor:pointer;transition:transform .15s,background .2s}
+.btn:active{transform:scale(.97)}
+.btn b{font:600 clamp(22px,2.2vw,28px)/1.1 var(--disp);color:var(--hi)}
+.btn span{font-size:clamp(15px,1.3vw,17px);color:var(--mist);line-height:1.3}
+.btn.give{min-height:132px;background:linear-gradient(180deg,var(--hi),var(--gold));border-color:var(--hi);animation:glow 3s ease-in-out infinite}
+.btn.give b{color:#1d1206;font-size:clamp(28px,2.9vw,38px)}
+.btn.give span{color:#3a2410;font-size:clamp(16px,1.4vw,19px)}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(246,194,122,.45)}50%{box-shadow:0 0 0 12px rgba(246,194,122,0)}}
+.rail-foot{margin-top:4px;text-align:center;font-size:15px;color:var(--mist)}
+#fs{position:absolute;top:12px;right:12px;z-index:4;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(13,18,51,.55);color:var(--mist);font-size:20px;cursor:pointer}
+@media (max-aspect-ratio:1/1){
+  #app{flex-direction:column}
+  #rail{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;border-left:0;border-top:1px solid var(--line);padding:14px;gap:12px}
+  .btn{min-height:78px}
+  .btn.give{grid-column:1 / -1;min-height:96px}
+  .rail-foot{grid-column:1 / -1;margin:0}
+  .btn[data-panel=join]{grid-column:1 / -1}
+}
+</style>
+  <nav id="rail" aria-label="Ways to take part">
+    <button class="btn give" data-panel="give"><b>Give to the Temple</b><span>Cash, check, metals or PayPal. Tap to see how.</span></button>
+    <button class="btn" data-panel="breakfast"><b>Breakfast &amp; Belonging</b><span>Come share a morning with us</span></button>
+    <button class="btn" data-panel="healing"><b>Healing Circle</b><span>Rest, release and care</span></button>
+    <button class="btn" data-panel="join"><b>Join our mailing list</b><span>Hear about what's next</span></button>
+    <p class="rail-foot">Tap any button. Scan the code with your phone.</p>
+  </nav>
+  <button id="fs" aria-label="Full screen" title="Full screen">⤢</button>
+</div>
+
+<style>
+#veil{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10;background:rgba(6,7,22,.78);display:flex;align-items:center;justify-content:center;padding:20px}
+#veil[hidden]{display:none}
+.card{position:relative;width:min(920px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid rgba(224,149,78,.55);border-radius:24px;padding:clamp(22px,3.4vw,40px);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.card h2{margin:0 52px 6px 0;font:500 clamp(34px,4vw,52px)/1.05 var(--disp);color:var(--hi)}
+.card .lead{margin:0 0 18px;font-size:clamp(18px,1.8vw,22px);color:var(--ivory)}
+.x{position:absolute;top:16px;right:16px;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:rgba(13,18,51,.6);color:var(--ivory);font-size:28px;line-height:1;cursor:pointer}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.way{background:rgba(36,34,82,.6);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center}
+.way.first{background:rgba(246,194,122,.12);border-color:var(--gold)}
+.way h3{margin:0 0 4px;font:600 clamp(24px,2.4vw,30px)/1.1 var(--disp);color:var(--ivory)}
+.way .tag{display:inline-block;margin-bottom:8px;padding:2px 12px;border-radius:12px;background:var(--gold);color:#1d1206;font-size:14px;font-weight:600}
+.way p{margin:6px 0 0;font-size:17px;color:var(--mist);line-height:1.35}
+.way p b{color:var(--ivory)}
+.qr{display:block;width:clamp(150px,17vw,200px);height:auto;margin:10px auto 4px;border-radius:12px;background:#fff;padding:6px}
+.soon{margin:8px 0 0;padding:16px;border:1px dashed var(--line);border-radius:14px;color:var(--mist);font-size:18px}
+.here{display:inline-block;margin-top:10px;color:var(--hi);font-size:16px}
+.closing{margin:18px 0 0;text-align:center;font:italic 500 clamp(20px,2vw,26px)/1.3 var(--disp);color:var(--hi)}
+.addr{display:block;margin-top:6px;font-size:16px;color:var(--ivory);word-break:break-all}
+</style>
+<div id="veil" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="card" id="card"></div>
+</div>
+
+<noscript><div style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;background:#0d1233;color:#f8eedf;padding:24px;font:20px Georgia,serif">
+  <h1>Seed the Temple</h1><p>Help this home become our Temple. Give by cash, check or precious metals (hand it to a host), or online at
+  <a style="color:#f6c27a" href="https://templeoflivingeros.org/seed">templeoflivingeros.org/seed</a>.
+  To pledge, email admin@templeoflivingeros.org.</p></div></noscript>
+
+<script>
+{
+/* ---------- Settings: change these, nothing else ---------- */
+const CONFIG = {
+  secondsPerSlide: 7,
+  // Photos: put the files in the photos folder with these names. Any that are missing are skipped.
+  slides: [
+    { img: 'front-today.jpg',    when: 'today', note: 'The pavilion as it stands today' },
+    { img: 'front-possible.jpg', when: 'can',   note: 'The pavilion reborn as our Temple (an AI sketch)' },
+    { quote: 'I heal when I\u2019m there.' },
+    { img: 'inside-today.jpg',   when: 'today', note: 'Inside the pavilion today' },
+    { img: 'inside-hall.jpg',    when: 'can',   note: 'Inside the pavilion: a hall for circles and meditation (an AI sketch)' },
+    { img: 'inside-temple.jpg',  when: 'can',   note: 'The same hall set for ceremony and practice (an AI sketch)' },
+    { quote: 'Big open campus with lots of grass, protected by a circle of trees.' },
+    { quote: 'Could this be our collective legacy? We don\u2019t have to do it alone anymore.' }
+  ],
+  quoteCredit: 'From our visioning circle, October 17, 2026',
+  give: {
+    paypalUrl: 'https://templeoflivingeros.org/seed', paypalQr: 'qr-paypal.png',
+    pledgeEmail: 'admin@templeoflivingeros.org', pledgeQr: 'qr-pledge.png'
+  },
+  // Events and mailing list: add the link and its code image when ready. Leave url empty to show "coming soon".
+  breakfast: { title: 'Breakfast & Belonging', lead: 'A warm morning together: food, conversation and community.', url: 'https://forms.gle/MWfJPwLJfzjccFzVA', qr: 'qr-breakfast.png', how: 'Scan to sign up.' },
+  healing:   { title: 'Healing Circle', lead: 'A circle for rest, release and care.', url: 'https://forms.gle/q2Nyk5oYatvxyMJZ9', qr: 'qr-healing.png', how: 'Scan to sign up.' },
+  join:      { title: 'Join our mailing list', lead: 'Hear about gatherings, classes and how the Temple is growing.',
+               url: 'https://templeoflivingeros.org', qr: 'qr-join.png', how: 'Scan, then tap \u201cSubscribe.\u201d' },
+  closeAfterSeconds: 60
+};
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+
+/* ---------- slideshow ---------- */
+const host = $('#slides');
+let slides = [], cur = -1, timer = null;
+
+function build() {
+  CONFIG.slides.forEach(s => {
+    const el = document.createElement('div');
+    if (s.quote) {
+      el.className = 'slide quote';
+      el.innerHTML = '<figure><blockquote>\u201c' + esc(s.quote.replace(/^\u201c|\u201d$/g, '')) + '\u201d</blockquote><figcaption>' + esc(CONFIG.quoteCredit) + '</figcaption></figure>';
+      host.appendChild(el); slides.push(el);
+    } else {
+      el.className = 'slide';
+      el.innerHTML = '<img class="bg" alt=""><img class="fg" alt="' + esc(s.note) + '"><div class="cap"><span class="chip ' + s.when + '">' +
+        (s.when === 'today' ? 'Today' : 'What it can become') + '</span><p>' + esc(s.note) + '</p></div>';
+      const img = el.querySelector('.fg');
+      el.querySelector('.bg').src = s.img;
+      img.onerror = () => { const i = slides.indexOf(el); if (i > -1) { slides.splice(i, 1); if (i <= cur) cur--; } el.remove(); };
+      img.src = s.img;
+      host.appendChild(el); slides.push(el);
+    }
+  });
+}
+function show(n) {
+  if (!slides.length) return;
+  cur = (n + slides.length) % slides.length;
+  slides.forEach((el, i) => el.classList.toggle('on', i === cur));
+}
+function next() { show(cur + 1); }
+function startShow() { clearInterval(timer); timer = setInterval(next, CONFIG.secondsPerSlide * 1000); }
+
+/* ---------- panels ---------- */
+const veil = $('#veil'), card = $('#card');
+let idle = null;
+
+function eventCard(e) {
+  let h = '<h2 id="pTitle">' + esc(e.title) + '</h2><p class="lead">' + esc(e.lead) + '</p>';
+  if (e.url) {
+    h += '<div class="way" style="max-width:420px;margin:0 auto"><h3>Scan with your phone</h3>' +
+      (e.qr ? '<img class="qr" src="' + esc(e.qr) + '" alt="Code to scan">' : '') +
+      (e.how ? '<p>' + esc(e.how) + '</p>' : '') +
+      '<a class="here" href="' + esc(e.url) + '" target="_blank" rel="noopener">Or open it on this screen</a></div>';
+  } else {
+    h += '<p class="soon">Sign-up details are coming soon. Ask a host today and we\u2019ll make sure you hear about it.</p>';
+  }
+  return h;
+}
+function giveCard() {
+  const g = CONFIG.give;
+  return '<h2 id="pTitle">Give to Seed the Temple</h2>' +
+    '<p class="lead">This home is becoming our Temple: a place for ceremony, dance, healing and community for years to come. Any amount helps it take root.</p>' +
+    '<div class="ways">' +
+      '<div class="way first"><span class="tag">Our first choice</span><h3>In hand</h3>' +
+        '<p><b>Cash, check or precious metals.</b></p><p>No fees, so every dollar reaches the Temple.</p>' +
+        '<p>Hand it to a host today. Checks payable to <b>TOLE Trust</b>.</p></div>' +
+      '<div class="way"><h3>Right now</h3><img class="qr" src="' + esc(g.paypalQr) + '" alt="Code for giving by PayPal">' +
+        '<p><b>Give by PayPal.</b> Scan to give once or monthly.</p></div>' +
+      '<div class="way"><h3>Over time</h3><img class="qr" src="' + esc(g.pledgeQr) + '" alt="Code that opens a pledge email">' +
+        '<p><b>Make a pledge</b>, any amount, on your own schedule. Scan to email us.</p><span class="addr">' + esc(g.pledgeEmail) + '</span></div>' +
+    '</div><p class="closing">Thank you for helping the Temple take root.</p>';
+}
+function openPanel(which) {
+  card.innerHTML = '<button class="x" aria-label="Close">\u00d7</button>' + (which === 'give' ? giveCard() : eventCard(CONFIG[which]));
+  veil.hidden = false;
+  card.querySelector('.x').focus();
+  poke();
+}
+function closePanel() { veil.hidden = true; clearTimeout(idle); }
+function poke() { clearTimeout(idle); if (!veil.hidden) idle = setTimeout(closePanel, CONFIG.closeAfterSeconds * 1000); }
+
+/* ---------- keep the screen awake (works on newer iPads and laptops; set Auto-Lock to Never as well) ---------- */
+let lock = null;
+function wake() {
+  try { if (navigator.wakeLock && !lock) navigator.wakeLock.request('screen').then(l => { lock = l; l.addEventListener('release', () => { lock = null; }); }).catch(() => {}); } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+
+/* ---------- input ---------- */
+document.addEventListener('click', e => {
+  wake();
+  const b = e.target.closest('[data-panel]');
+  if (b) { openPanel(b.dataset.panel); return; }
+  if (e.target.closest('.x') || e.target === veil) { closePanel(); return; }
+  if (e.target.closest('#fs')) {
+    const d = document.documentElement;
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else { const p = (d.requestFullscreen || d.webkitRequestFullscreen).call(d); if (p && p.catch) p.catch(() => {}); }
+    } catch (err) {}
+    return;
+  }
+  if (veil.hidden && e.target.closest('#stage')) { next(); startShow(); }
+  poke();
+});
+document.addEventListener('pointerdown', poke, true);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closePanel();
+  else if (e.key === 'ArrowRight' && veil.hidden) { next(); startShow(); }
+});
+
+build();
+show(0);
+startShow();
+}
+</script>
+</body>
+</html>
